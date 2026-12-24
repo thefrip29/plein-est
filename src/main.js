@@ -8,7 +8,8 @@ const doux = matchMedia('(prefers-reduced-motion: reduce)').matches
 const photos = data.photos, num = n => String(n).padStart(2, '0')
 const parPage = p => photos.filter(f => f.p === p)
 const borne = (v, a, b) => Math.min(b, Math.max(a, v))
-const src = f => `img/f/${num(f.i)}.webp`
+// la photo agrandie est choisie selon les pixels réels de l'écran
+const src = f => { const r = tenir(f), n = Math.max(r.w, r.h) * (devicePixelRatio || 1); return `img/${n <= 1600 ? 'f1' : n <= 2500 ? 'f' : 'f3'}/${num(f.i)}.webp` }
 
 // ---------- état
 const etat = { page: 1, k: 0, mode: 'livre', seul: false, loupe: null, pret: false }
@@ -43,10 +44,14 @@ const fond = { ...hex('#d9d9d5') }, fondBut = { ...fond }, encre = new THREE.Col
 const vue = { x: 199, z: 0, d: 2600, inc: 0.02, az: 0, ox: 0, oy: 0 }, vueBut = { ...vue }
 const souris = { x: 0, y: 0, dx: 0, dy: 0 }
 let vitesse = 3.4
+// définition de l'écran à l'arrêt ; en mouvement, elle baisse seulement si l'appareil ne suit pas
+const plein = () => Math.min(devicePixelRatio || 1, 3)
+let ratio = 1, enMouvement = 3, lentes = 0, dernier = 0
+const definir = r => { if (r !== ratio) rendu.setPixelRatio(ratio = r) }
 
 function monter() {
   rendu = new THREE.WebGLRenderer({ canvas: $('#scene'), antialias: true, powerPreference: 'high-performance' })
-  rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2))
+  rendu.setPixelRatio(ratio = plein())
   rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFShadowMap
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(26, 1, 60, 9000)
   // éclairage réglé pour qu'une page à plat garde exactement les couleurs de la photo
@@ -73,7 +78,10 @@ function monter() {
 function taille() {
   const w = innerWidth, h = innerHeight
   etat.seul = w / h < 1.12
-  if (rendu) { rendu.setSize(w, h, false); cam.aspect = w / h; carte.taille(w, h); }
+  if (rendu) {
+    const px = Math.min(w * (etat.seul ? 0.97 : 0.47), h * 1.3) * plein(), jeu = px > 1400 ? 'p' : 'm'
+    if (jeu !== livre.jeu) { livre.jeu = jeu; if (etat.pret) livre.autour(etat.k) }
+    definir(plein()); rendu.setSize(w, h, false); cam.aspect = w / h; carte.taille(w, h); }
   if (etat.seul) etat.k = Math.floor(etat.page / 2)
   cadrer(); legender(); sale = true
   if (corps.classList.contains('charge')) placerBande()
@@ -226,7 +234,7 @@ function tenir(f) {
 const mettre = (r, base) => { cadre.style.transform = `translate(${r.x}px,${r.y}px) scale(${r.w / base.w},${r.h / base.h})` }
 function remplir(f) {
   const r = tenir(f), [g, m, d] = ldon.children
-  cadre.style.width = r.w + 'px'; cadre.style.height = r.h + 'px'; cadre.style.background = f.c
+  cadre.style.width = r.w + 'px'; cadre.style.height = r.h + 'px'; cadre.style.background = `center / cover url(img/v/${num(f.i)}.webp) ${f.c}`
   g.textContent = f.e.join(' ').replaceAll(' mm', 'mm').replaceAll(' s ', 's '); m.textContent = f.d; d.textContent = f.l
   const lw = innerWidth <= 820 ? innerWidth - 32 : Math.max(r.w, 560)
   Object.assign(ldon.style, { left: (innerWidth - lw) / 2 + 'px', top: r.y + r.h + 10 + 'px', width: lw + 'px' })
@@ -421,6 +429,11 @@ function boucle(now) {
     }
     if (carte.avancer(dt, choix)) bouge = true
   }
+  if (bouge) {
+    if (now - dernier < 200) lentes = now - dernier > 26 ? lentes + 1 : Math.max(0, lentes - 1)
+    if (lentes > 10 && enMouvement > 1) { enMouvement = Math.max(1, Math.min(enMouvement, plein()) * 0.75); lentes = 0 }
+    dernier = now; definir(Math.min(plein(), enMouvement))
+  } else if (ratio < plein() && now - dernier > 160) { definir(plein()); sale = true }
   if (!bouge && !sale) return
   sale = false
   placerCam()
@@ -472,5 +485,5 @@ function demarrerPlat(un) { // sans WebGL : les pages à plat
   for (let i = 0; i < 48; i++) un()
   corps.classList.remove('charge'); etat.pret = true; montre(); teinter(); legender()
 }
-if (new URLSearchParams(location.search).has('essai')) window.__livre = { etat, vue, vueBut, aller, suivant, ouvrirCarte, agrandir, photos, get livre() { return livre }, get carte() { return carte }, get rendu() { return rendu } }
+if (new URLSearchParams(location.search).has('essai')) window.__livre = { etat, vue, vueBut, aller, suivant, ouvrirCarte, agrandir, photos, get livre() { return livre }, get carte() { return carte }, get rendu() { return rendu }, get ratio() { return [ratio, enMouvement] } }
 demarrer()

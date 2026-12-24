@@ -5,7 +5,11 @@ export const N = 24, W = 398, PLI = 22, H = 297, EP = 0.42
 const NU = 40, NV = 12, PILE = N * EP, TETE = 1.4
 const lisse = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) }
 
+// lit la photo dans une version un peu plus fine que le filtrage par défaut, qui l'adoucit
+const net = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\n  diffuseColor *= texture2D(map, vMapUv, -0.7);\n#endif') }
+
 export class Livre {
+  jeu = 'm' // m : pages de 1600 px, p : pages de 2400 px
   constructor(scene, rendu) {
     this.rendu = rendu
     this.groupe = new THREE.Group()
@@ -67,6 +71,7 @@ export class Livre {
     g.addGroup(0, demi, 0); g.addGroup(demi, demi, 1); g.addGroup(debut, idx.length - debut, 2)
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 600)
     const recto = new THREE.MeshLambertMaterial({ color: 0xffffff }), verso = new THREE.MeshLambertMaterial({ color: 0xffffff })
+    recto.onBeforeCompile = verso.onBeforeCompile = net
     const bords = tranche.clone(); bords.side = THREE.DoubleSide
     const mesh = new THREE.Mesh(g, [recto, verso, bords])
     mesh.castShadow = mesh.receiveShadow = true
@@ -163,7 +168,7 @@ export class Livre {
     if (!r?.ok) throw new Error(url)
     const bmp = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
     const t = new THREE.Texture(bmp)
-    t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, this.rendu.capabilities.getMaxAnisotropy())
+    t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(16, this.rendu.capabilities.getMaxAnisotropy())
     t.needsUpdate = true
     return t
   }
@@ -176,15 +181,17 @@ export class Livre {
 
   // garde en mémoire les grandes images autour de la page ouverte
   async grande(p) {
-    if (p < 1 || p > 48 || this.grandes.has(p)) return
-    this.grandes.set(p, null)
+    const jeu = this.jeu, v = this.grandes.get(p)
+    if (p < 1 || p > 48 || v === null || v?.jeu === jeu) return
+    if (v) v.jeu = jeu; else this.grandes.set(p, null)
     try {
-      const t = await this.image(`img/p/${String(p).padStart(2, '0')}.webp`)
+      const t = await this.image(`img/${jeu}/${String(p).padStart(2, '0')}.webp`)
       if (!this.grandes.has(p)) { t.image.close?.(); t.dispose(); return }
-      this.rendu.initTexture(t)
+      this.rendu.initTexture(t); t.jeu = jeu
+      const w = this.grandes.get(p); if (w) { w.image.close?.(); w.dispose() }
       this.grandes.set(p, t); this.materiau(p).map = t; this.materiau(p).needsUpdate = true
       this.neuf = true
-    } catch { this.grandes.delete(p) }
+    } catch { if (!v) this.grandes.delete(p) }
   }
 
   async autour(k, marge = 2) {
