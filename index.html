@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plein Est, un livre photo de Samuel Guivarch</title>
+<meta name="description" content="63 photos prises en Asie de mars à août 2026, dans un livre à feuilleter en 3D.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Plein Est, un livre photo de Samuel Guivarch">
+<meta property="og:description" content="63 photos prises en Asie de mars à août 2026, dans un livre à feuilleter en 3D.">
+<meta property="og:url" content="https://thefrip29.github.io/plein-est/">
+<meta property="og:image" content="https://thefrip29.github.io/plein-est/img/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/dela-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/space-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="charge">
+<canvas id="scene" tabindex="0" aria-label="Le livre Plein Est, ouvert en 3D. Flèches gauche et droite pour tourner les pages."></canvas>
+
+<div id="ouverture" aria-hidden="true"><p class="titre"><span>Plein Est</span></p></div>
+
+<header>
+  <button id="accueil" type="button" class="marque" aria-label="Plein Est, revenir à la couverture">Plein Est</button>
+  <nav>
+    <button id="b-carte" type="button" aria-pressed="false">Carte</button>
+    <button id="b-plein" type="button">Plein écran</button>
+  </nav>
+</header>
+
+<div id="reperes" aria-hidden="true"></div>
+
+<section id="trajet" aria-label="Étapes du trajet" inert>
+  <ol id="etapes"></ol>
+  <div id="planche" aria-live="polite"></div>
+</section>
+
+<footer>
+  <div id="legende" aria-live="polite"><span class="g"></span><span class="m"></span><span class="d"></span></div>
+  <div id="bande" role="slider" tabindex="0" aria-label="Page du livre" aria-valuemin="1" aria-valuemax="48" aria-valuenow="1"></div>
+</footer>
+<div id="apercu" aria-hidden="true"><img alt=""><span></span></div>
+<div id="etiquette" aria-hidden="true"></div>
+
+<div id="loupe" role="dialog" aria-modal="true" aria-label="Photo agrandie" inert>
+  <div class="cadre"><img alt=""></div>
+  <p class="donnees"><span class="g"></span><span class="m"></span><span class="d"></span></p>
+  <button id="l-avant" type="button">Précédente</button>
+  <button id="l-ferme" type="button">Fermer</button>
+  <button id="l-apres" type="button">Suivante</button>
+</div>
+
+<div id="plat" hidden><img alt=""></div>
+<noscript><p class="sans">Ce livre se feuillette avec JavaScript. Activez-le pour voir les photos.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

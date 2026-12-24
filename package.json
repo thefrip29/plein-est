@@ -1,0 +1,12 @@
+{
+  "name": "plein-est",
+  "private": true,
+  "type": "module",
+  "description": "Plein Est, le livre photo de Samuel Guivarch, à feuilleter en 3D",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2022 --loader:.json=json --legal-comments=eof --outfile=app.js",
+    "dev": "esbuild src/main.js --bundle --sourcemap=inline --format=esm --loader:.json=json --outfile=app.js --servedir=. --serve=5188"
+  },
+  "dependencies": { "three": "0.188.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
