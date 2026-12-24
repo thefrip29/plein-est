@@ -87,7 +87,7 @@ function cadrer() {
     const large = !(w <= 820 || w / h <= 1)
     x = versX(219); z = versZ(97); l = (large ? 285 - 150 : 287 - 134) * 7; ht = (181 - 6) * 7; inc = 0.42; if (!large) x = versX(208)
     droite = large ? 350 : 0; bas = large ? 16 : h * 0.4; haut = 52
-  } else if (etat.k === 0) { x = 188; l = 470; ht = 350; inc = etat.seul ? 0.34 : 0.62; az = etat.seul ? -0.12 : -0.3; bas += petit ? 20 : 16 }
+  } else if (etat.k === 0) { x = 188; l = etat.seul ? 470 : 560; ht = etat.seul ? 350 : 425; inc = etat.seul ? 0.34 : 0.62; az = etat.seul ? -0.12 : -0.3; bas += petit ? 20 : 16 }
   else if (etat.k === N) { x = -188; l = 440; ht = 330; inc = 0.24; az = 0.1 }
   else if (etat.seul) { x = etat.page % 2 ? W / 2 : -W / 2; l = 412; ht = 312; inc = 0.12 }
   else { x = 0; l = 822; ht = 312; inc = 0.12 }

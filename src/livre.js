@@ -158,7 +158,9 @@ export class Livre {
   materiau(p) { return this.feuilles[(p - 1) >> 1].mesh.material[(p - 1) & 1] }
 
   async image(url) {
-    const r = await fetch(url); if (!r.ok) throw new Error(url)
+    let r // GitHub Pages répond parfois 503 : deux nouveaux essais avant d'abandonner
+    for (let n = 0; n < 3 && !r?.ok; n++) { if (n) await new Promise(f => setTimeout(f, 400 * n)); r = await fetch(url).catch(() => null) }
+    if (!r?.ok) throw new Error(url)
     const bmp = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
     const t = new THREE.Texture(bmp)
     t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, this.rendu.capabilities.getMaxAnisotropy())
